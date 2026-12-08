@@ -1,5 +1,12 @@
 # A-Share Factor Discovery Research
 
+> A quantitative research system for A-shares that continuously discovers
+> predictive factors for T+1 to T+3 moves from broad volume-price data,
+> with 400+ research rounds, frozen champion models, regime-conditional
+> factor selection, and a 25-metric ex-post evaluation set. Built to
+> prototype factors with Grok Build and ship daily post-close research
+> candidates via the Grok API.
+
 A quantitative research system for A-shares that continuously discovers
 predictive factors for **T+1 to T+3** price moves from broad volume-price data,
 and produces daily post-close research candidates for human judgment.
@@ -7,6 +14,36 @@ and produces daily post-close research candidates for human judgment.
 This is a research system, not a trading system. This phase solves
 **prediction only**. Position sizing, entry price, orders, fees, slippage
 and account returns are out of scope for now.
+
+## Results at a glance
+
+Verified numbers from the RC413–RC417 rounds, with base rates shown.
+The 2024 window is an **exposed-window replay**, not a clean test set —
+see [docs/results.md](docs/results.md) for the caveats.
+
+| Task (2024 replay, Top3) | Hit rate | Base rate | Lift |
+| --- | --- | --- | --- |
+| Strong rise / continuation (U_STATE) | 342/726 = 47.11% | 5.64% | +41.47pp |
+| Strong downside (D_ACCEPT) | 303/726 = 41.74% | 4.63% | +37.11pp |
+| Ordinary upside (ORD_E_U) | 438/726 = 60.33% | 47.88% | +12.45pp |
+| Ordinary downside (ORD_BOTH_D) | 465/726 = 64.05% | 49.41% | +14.64pp |
+
+Binding validation is a 60-trading-day forward shadow run of frozen
+models, not a single backtest window.
+
+## Why Grok — what I want to build with it
+
+- **Prototype factors with Grok Build:** from an idea to runnable
+  code and a test in a day — factor definition, evaluation, and
+  a first read on whether it beats the frozen champion.
+- **Ship daily candidates via the Grok API:** post-close factor
+  screening and candidate ranking, with the same frozen evaluation
+  gate applied before anything reaches a human.
+- **Feedback I can give the Grok team:** tool-use failure modes
+  in long factor-discovery runs, factor-definition drift over
+  long contexts, and multi-period sequence reasoning.
+  That is the work this program is for: building with Grok, and
+  shaping it with feedback from real use.
 
 ## What it predicts
 
@@ -58,6 +95,9 @@ Strong (risk-on) days are rare — roughly 6–8% of days in the
 2022–2023 window — so a state-conditional entry needs many more
 observations than an unconditional one before it can be judged.
 
+A runnable demo of the state classification is in
+[src/regime.py](src/regime.py).
+
 ## Evaluation
 
 Factors are judged with a fixed ex-post evaluation set (25 metrics in
@@ -80,7 +120,8 @@ consistency, and directional consistency on a held-out window.
 A 60-trading-day forward shadow run is the binding validation;
 a single backtest window is not.
 
-See [docs/method.md](docs/method.md) for the method overview, and
+See [docs/method.md](docs/method.md) for the method overview,
+[docs/results.md](docs/results.md) for verified results, and
 [src/evaluation.py](src/evaluation.py) for a small runnable demo of
 the core metrics (RankIC, TopK hit rate, lift over base rate) on
 synthetic data.
@@ -88,8 +129,8 @@ synthetic data.
 ## What is *not* in this repo
 
 - No trading signals, no buy/sell advice, no entry prices.
-- No proprietary factor values, candidate lists, or research
-  handoffs from the private research archive.
+- No live factor definitions, factor values, candidate lists, or
+  research handoffs from the private research archive.
 - No tick or Level-2 data.
 
 ## Status
